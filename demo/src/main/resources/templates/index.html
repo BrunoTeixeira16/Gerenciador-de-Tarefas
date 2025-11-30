@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">📋 Gerenciador de Tarefas</h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-view="list">Lista de Tarefas</button>
+                <button class="nav-btn" data-view="create">Nova Tarefa</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Mensagens de Sucesso/Erro -->
+            <div th:if="${mensagem}" class="alert alert-success" style="background: #10b981; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; animation: fadeIn 0.4s ease-in;">
+                <span th:text="${mensagem}"></span>
+            </div>
+            <div th:if="${erro}" class="alert alert-error" style="background: #ef4444; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; animation: fadeIn 0.4s ease-in;">
+                <span th:text="${erro}"></span>
+            </div>
+
+            <!-- Seção de Criação de Tarefa -->
+            <section class="section create-section" id="create-section">
+                <div class="card">
+                    <h2 class="card-title">Criar Nova Tarefa</h2>
+                    <form class="task-form" th:action="@{/tarefas}" th:object="${tarefa}" method="post">
+                        <div class="form-group">
+                            <label for="nome" class="form-label">Nome da Tarefa *</label>
+                            <input 
+                                type="text" 
+                                id="nome"
+                                th:field="*{nome}"
+                                class="form-input" 
+                                placeholder="Digite o nome da tarefa"
+                                required
+                            >
+                            <span th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" style="color: #ef4444; font-size: 0.875rem; margin-top: 0.25rem;"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="dataEntrega" class="form-label">Data de Entrega *</label>
+                            <input 
+                                type="date" 
+                                id="dataEntrega"
+                                th:field="*{dataEntrega}"
+                                class="form-input" 
+                                required
+                            >
+                            <span th:if="${#fields.hasErrors('dataEntrega')}" th:errors="*{dataEntrega}" style="color: #ef4444; font-size: 0.875rem; margin-top: 0.25rem;"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="responsavel" class="form-label">Responsável pela Tarefa *</label>
+                            <input 
+                                type="text" 
+                                id="responsavel"
+                                th:field="*{responsavel}"
+                                class="form-input" 
+                                placeholder="Digite o nome do responsável"
+                                required
+                            >
+                            <span th:if="${#fields.hasErrors('responsavel')}" th:errors="*{responsavel}" style="color: #ef4444; font-size: 0.875rem; margin-top: 0.25rem;"></span>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Criar Tarefa</button>
+                            <button type="reset" class="btn btn-secondary">Limpar</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Seção de Lista de Tarefas -->
+            <section class="section list-section active" id="list-section">
+                <div class="section-header">
+                    <h2 class="section-title">Todas as Tarefas</h2>
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            class="search-input" 
+                            placeholder="Buscar por ID ou nome..."
+                        >
+                        <button class="search-btn" id="search-btn">🔍</button>
+                    </div>
+                </div>
+
+                <div class="tasks-grid" id="tasks-grid">
+                    <div th:if="${#lists.isEmpty(tarefas)}" class="card" style="text-align: center; padding: 3rem;">
+                        <p style="color: var(--text-secondary); font-size: 1.125rem;">Nenhuma tarefa cadastrada ainda.</p>
+                        <p style="color: var(--text-secondary); margin-top: 0.5rem;">Clique em "Nova Tarefa" para começar!</p>
+                    </div>
+                    
+                    <div th:each="tarefa : ${tarefas}" class="task-card" th:attr="data-task-id=${tarefa.id}">
+                        <div class="task-header">
+                            <h3 class="task-name" th:text="${tarefa.nome}">Nome da Tarefa</h3>
+                            <span class="task-id" th:text="'ID: ' + ${tarefa.id}">ID: 1</span>
+                        </div>
+                        <div class="task-body">
+                            <div class="task-info">
+                                <span class="task-label">📅 Data de Entrega:</span>
+                                <span class="task-value" th:text="${#temporals.format(tarefa.dataEntrega, 'dd/MM/yyyy')}">15/12/2024</span>
+                            </div>
+                            <div class="task-info">
+                                <span class="task-label">👤 Responsável:</span>
+                                <span class="task-value" th:text="${tarefa.responsavel}">João Silva</span>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <a th:href="@{/tarefas/{id}(id=${tarefa.id})}" class="btn btn-sm btn-view">Ver Detalhes</a>
+                            <a th:href="@{/tarefas/{id}/editar(id=${tarefa.id})}" class="btn btn-sm btn-edit">Editar</a>
+                            <form th:action="@{/tarefas/{id}/remover(id=${tarefa.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Tem certeza que deseja remover esta tarefa?')">Remover</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Navegação entre seções
+        document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const view = this.getAttribute('data-view');
+                    
+                    // Atualiza botões ativos
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostra seção correspondente
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    if (view === 'create') {
+                        document.getElementById('create-section').classList.add('active');
+                    } else {
+                        document.getElementById('list-section').classList.add('active');
+                    }
+                });
+            });
+
+            // Busca visual (filtra cards existentes)
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const taskCards = document.querySelectorAll('.task-card');
+
+            function performSearch() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                
+                taskCards.forEach(card => {
+                    const taskId = card.getAttribute('data-task-id');
+                    const taskName = card.querySelector('.task-name').textContent.toLowerCase();
+                    
+                    if (searchTerm === '' || taskId.includes(searchTerm) || taskName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        card.style.animation = 'fadeIn 0.3s ease-in';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            if (searchBtn) {
+                searchBtn.addEventListener('click', performSearch);
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performSearch();
+                    }
+                });
+            }
+
+            // Auto-ocultar mensagens após 5 segundos
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.transition = 'opacity 0.5s ease-out';
+                    alert.style.opacity = '0';
+                    setTimeout(() => alert.remove(), 500);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

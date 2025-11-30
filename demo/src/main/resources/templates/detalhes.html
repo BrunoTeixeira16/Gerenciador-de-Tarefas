@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Tarefa</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">📋 Gerenciador de Tarefas</h1>
+            <nav class="nav">
+                <a th:href="@{/tarefas}" class="nav-btn active">Lista de Tarefas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="card" style="max-width: 800px; margin: 2rem auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 class="card-title">Detalhes da Tarefa</h2>
+                    <a th:href="@{/tarefas}" class="btn btn-secondary">Voltar</a>
+                </div>
+
+                <div th:if="${tarefa}">
+                    <div class="detail-group">
+                        <span class="detail-label">ID da Tarefa</span>
+                        <span class="detail-value" th:text="${tarefa.id}">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Nome da Tarefa</span>
+                        <span class="detail-value" th:text="${tarefa.nome}">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Data de Entrega</span>
+                        <span class="detail-value" th:text="${#temporals.format(tarefa.dataEntrega, 'dd/MM/yyyy')}">-</span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Responsável</span>
+                        <span class="detail-value" th:text="${tarefa.responsavel}">-</span>
+                    </div>
+
+                    <div class="form-actions" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border-color);">
+                        <a th:href="@{/tarefas/{id}/editar(id=${tarefa.id})}" class="btn btn-primary">Editar Tarefa</a>
+                        <form th:action="@{/tarefas/{id}/remover(id=${tarefa.id})}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-delete" onclick="return confirm('Tem certeza que deseja remover esta tarefa?')">Remover Tarefa</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:unless="${tarefa}" style="text-align: center; padding: 2rem;">
+                    <p style="color: var(--text-secondary); font-size: 1.125rem;">Tarefa não encontrada.</p>
+                    <a th:href="@{/tarefas}" class="btn btn-primary" style="margin-top: 1rem;">Voltar para Lista</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+
